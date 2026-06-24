@@ -28,6 +28,9 @@
           <ElRadioButton :value="2" label="2">按钮</ElRadioButton>
         </ElRadioGroup>
       </template>
+      <template #icon>
+        <IconPicker v-model="form.icon" />
+      </template>
     </ArtForm>
 
     <template #footer>
@@ -41,10 +44,11 @@
 
 <script setup lang="ts">
   import type { FormRules } from 'element-plus'
-  import { ElIcon, ElTooltip } from 'element-plus'
+  import { ElIcon, ElTooltip, ElMessage } from 'element-plus'
   import { QuestionFilled } from '@element-plus/icons-vue'
   import type { FormItem } from '@/components/core/forms/art-form/index.vue'
   import ArtForm from '@/components/core/forms/art-form/index.vue'
+  import IconPicker from './icon-picker.vue'
   import { useWindowSize } from '@vueuse/core'
 
   const { width } = useWindowSize()
@@ -153,7 +157,7 @@
           type: 'input',
           props: { placeholder: '如：/system/user' }
         },
-        { label: '图标', key: 'icon', type: 'input', props: { placeholder: '如：ri:user-line' } },
+        { label: '图标', key: 'icon' },
         {
           label: '排序',
           key: 'sort',

@@ -35,7 +35,6 @@ const MENU_TYPE_BUTTON = 2
 
 /** 可见性常量（对齐后端 MenuTreeVO.visible） */
 const VISIBLE_HIDDEN = 0
-const VISIBLE_SHOWN = 1
 
 /**
  * 将后端菜单树转换为前端路由记录列表

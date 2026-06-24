@@ -14,7 +14,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default ({ mode }: { mode: string }) => {
   const root = process.cwd()
   const env = loadEnv(mode, root)
-  const { VITE_VERSION, VITE_PORT, VITE_BASE_URL, VITE_API_URL, VITE_API_PROXY_URL } = env
+  const { VITE_VERSION, VITE_PORT, VITE_BASE_URL, VITE_API_URL, VITE_GATEWAY_URL } = env
 
   console.log(`🚀 API_URL = ${VITE_API_URL}`)
   console.log(`🚀 VERSION = ${VITE_VERSION}`)
@@ -26,23 +26,10 @@ export default ({ mode }: { mode: string }) => {
     base: VITE_BASE_URL,
     server: {
       port: Number(VITE_PORT),
+      // 前端走网关（8010）：按模块前缀 /auth、/base 转发到网关，网关剥前缀路由到下游服务
       proxy: {
-        '/auth': {
-          target: VITE_API_PROXY_URL,
-          changeOrigin: true
-        },
-        '/user': {
-          target: VITE_API_PROXY_URL,
-          changeOrigin: true
-        },
-        '/role': {
-          target: VITE_API_PROXY_URL,
-          changeOrigin: true
-        },
-        '/menu': {
-          target: VITE_API_PROXY_URL,
-          changeOrigin: true
-        }
+        '/auth': { target: VITE_GATEWAY_URL, changeOrigin: true },
+        '/base': { target: VITE_GATEWAY_URL, changeOrigin: true }
       },
       host: true
     },
@@ -140,7 +127,7 @@ export default ({ mode }: { mode: string }) => {
         // sass variable and mixin
         scss: {
           additionalData: `
-            @use "@styles/core/el-light.scss" as *; 
+            @use "@styles/core/el-light.scss" as *;
             @use "@styles/core/mixin.scss" as *;
           `
         }

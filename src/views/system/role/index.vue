@@ -61,7 +61,7 @@
   import RoleSearch from './modules/role-search.vue'
   import RoleEditDialog from './modules/role-edit-dialog.vue'
   import RolePermissionDialog from './modules/role-permission-dialog.vue'
-  import { ElTag, ElMessageBox } from 'element-plus'
+  import { ElTag, ElMessageBox, ElMessage } from 'element-plus'
 
   defineOptions({ name: 'Role' })
 
@@ -194,7 +194,7 @@
   }
 
   const handleSearch = (params: RoleSearchFormParams) => {
-    const { daterange, ...filtersParams } = params
+    const { ...filtersParams } = params
     replaceSearchParams(filtersParams)
     getData()
   }

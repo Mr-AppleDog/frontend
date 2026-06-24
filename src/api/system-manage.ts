@@ -1,16 +1,17 @@
 import request from '@/utils/http'
 
 // ===================== 用户管理 =====================
+// ⚠️ API 规范：资源复数 users；写入统一 POST；更新 /update、删除 /delete 结尾
 
-/** 获取用户列表（对齐后端 UserController /user/list，分页参数 pageNum/pageSize） */
+/** 获取用户列表（GET /v1/users/list，分页参数 pageNum/pageSize） */
 export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
   return request.get<Api.SystemManage.UserList>({
-    url: '/user/list',
+    url: '/auth/v1/users/list',
     params
   })
 }
 
-/** 创建用户（对齐后端 RegisterDTO） */
+/** 创建用户（POST /v1/auth/register — 注册即建用户） */
 export function fetchCreateUser(data: {
   username: string
   password: string
@@ -19,104 +20,105 @@ export function fetchCreateUser(data: {
   email?: string
 }) {
   return request.post<{ msg: string }>({
-    url: '/auth/register',
+    url: '/auth/v1/auth/register',
     params: data
   })
 }
 
-/** 更新用户（对齐后端 UserController /user/{id}） */
+/** 更新用户（POST /v1/users/{id}/update） */
 export function fetchUpdateUser(
   id: number,
   data: { realName?: string; phone?: string; email?: string; status?: number }
 ) {
-  return request.put<{ msg: string }>({
-    url: `/user/${id}`,
+  return request.post<{ msg: string }>({
+    url: `/auth/v1/users/${id}/update`,
     params: data
   })
 }
 
-/** 删除用户 */
+/** 删除用户（POST /v1/users/{id}/delete） */
 export function fetchDeleteUser(id: number) {
-  return request.del<{ msg: string }>({
-    url: `/user/${id}`
+  return request.post<{ msg: string }>({
+    url: `/auth/v1/users/${id}/delete`
   })
 }
 
-/** 给用户分配角色（对齐后端 /role/assignUser） */
+/** 给用户分配角色（POST /v1/users/{userId}/roles/{roleId}，path 取两 id） */
 export function fetchAssignRoleToUser(data: { userId: number; roleId: number }) {
   return request.post<{ msg: string }>({
-    url: '/role/assignUser',
-    params: data
+    url: `/auth/v1/users/${data.userId}/roles/${data.roleId}`
   })
 }
 
 // ===================== 角色管理 =====================
+// ⚠️ 资源复数 roles；更新 /update、删除 /delete；分配菜单 /assign-menus（{id} 在 path）
 
-/** 获取角色列表（对齐后端 RoleController /role/list，返回全量无分页） */
+/** 获取角色列表（GET /v1/roles/list，返回全量无分页） */
 export function fetchGetRoleList() {
   return request.get<Api.SystemManage.RoleList>({
-    url: '/role/list'
+    url: '/auth/v1/roles/list'
   })
 }
 
-/** 创建角色（对齐后端 RoleCreateDTO） */
+/** 创建角色（POST /v1/roles） */
 export function fetchCreateRole(data: { roleName: string; roleCode: string; remark?: string }) {
   return request.post<{ msg: string }>({
-    url: '/role',
+    url: '/auth/v1/roles',
     params: data
   })
 }
 
-/** 更新角色 */
+/** 更新角色（POST /v1/roles/{id}/update） */
 export function fetchUpdateRole(
   id: number,
   data: { roleName?: string; roleCode?: string; status?: number; remark?: string }
 ) {
-  return request.put<{ msg: string }>({
-    url: `/role/${id}`,
+  return request.post<{ msg: string }>({
+    url: `/auth/v1/roles/${id}/update`,
     params: data
   })
 }
 
-/** 删除角色 */
+/** 删除角色（POST /v1/roles/{id}/delete） */
 export function fetchDeleteRole(id: number) {
-  return request.del<{ msg: string }>({
-    url: `/role/${id}`
+  return request.post<{ msg: string }>({
+    url: `/auth/v1/roles/${id}/delete`
   })
 }
 
-/** 获取角色已分配的菜单ID列表 */
+/** 获取角色已分配的菜单ID列表（GET /v1/roles/{id}/menus） */
 export function fetchGetRoleMenuIds(roleId: number) {
   return request.get<number[]>({
-    url: `/role/${roleId}/menus`
+    url: `/auth/v1/roles/${roleId}/menus`
   })
 }
 
-/** 给角色分配菜单（对齐后端 AssignMenuDTO） */
+/** 给角色分配菜单（POST /v1/roles/{id}/assign-menus，body 只 menuIds） */
 export function fetchAssignMenusToRole(data: { roleId: number; menuIds: number[] }) {
   return request.post<{ msg: string }>({
-    url: '/role/assignMenus',
-    params: data
+    url: `/auth/v1/roles/${data.roleId}/assign-menus`,
+    params: { menuIds: data.menuIds }
   })
 }
 
 // ===================== 菜单管理 =====================
+// ⚠️ 资源复数 menus；更新 /update、删除 /delete
 
-/** 获取菜单树（对齐后端 MenuController /menu/tree） */
+/** 获取菜单树（GET /v1/menus/tree） */
 export function fetchGetMenuTree() {
   return request.get<Api.SystemManage.MenuTreeNode[]>({
-    url: '/menu/tree'
+    url: '/auth/v1/menus/tree'
   })
 }
 
-/** 获取菜单平铺列表 */
+/** 获取菜单平铺列表（GET /v1/menus/list） */
 export function fetchGetMenuList() {
   return request.get<Api.SystemManage.MenuTreeNode[]>({
-    url: '/menu/list'
+    url: '/auth/v1/menus/list'
   })
 }
 
-/** 创建菜单（对齐后端 MenuCreateDTO） */
+/** 创建菜单（POST /v1/menus） */
 export function fetchCreateMenu(data: {
   parentId: number
   menuName: string
@@ -129,12 +131,12 @@ export function fetchCreateMenu(data: {
   permission?: string
 }) {
   return request.post<{ msg: string }>({
-    url: '/menu',
+    url: '/auth/v1/menus',
     params: data
   })
 }
 
-/** 更新菜单 */
+/** 更新菜单（POST /v1/menus/{id}/update） */
 export function fetchUpdateMenu(
   id: number,
   data: {
@@ -149,15 +151,15 @@ export function fetchUpdateMenu(
     permission?: string
   }
 ) {
-  return request.put<{ msg: string }>({
-    url: `/menu/${id}`,
+  return request.post<{ msg: string }>({
+    url: `/auth/v1/menus/${id}/update`,
     params: data
   })
 }
 
-/** 删除菜单 */
+/** 删除菜单（POST /v1/menus/{id}/delete） */
 export function fetchDeleteMenu(id: number) {
-  return request.del<{ msg: string }>({
-    url: `/menu/${id}`
+  return request.post<{ msg: string }>({
+    url: `/auth/v1/menus/${id}/delete`
   })
 }
