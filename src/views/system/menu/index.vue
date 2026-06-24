@@ -19,7 +19,7 @@
         @refresh="handleRefresh"
       >
         <template #left>
-          <ElButton v-auth="'sys:menu:add'" @click="handleAddMenu" v-ripple> 添加菜单 </ElButton>
+          <ElButton v-auth="'tenant:menu:add'" @click="handleAddMenu" v-ripple> 添加菜单 </ElButton>
           <ElButton @click="toggleExpand" v-ripple>
             {{ isExpanded ? '收起' : '展开' }}
           </ElButton>
@@ -200,10 +200,12 @@
           return h('div', { style: 'text-align: right' }, [
             h(ArtButtonTable, {
               type: 'edit',
+              auth: 'tenant:menu:edit',
               onClick: () => handleEditButton(row)
             }),
             h(ArtButtonTable, {
               type: 'delete',
+              auth: 'tenant:menu:delete',
               onClick: () => handleDelete(row)
             })
           ])
@@ -213,15 +215,18 @@
         return h('div', { style: 'text-align: right' }, [
           h(ArtButtonTable, {
             type: 'add',
+            auth: 'tenant:menu:add',
             onClick: () => handleAddChild(row),
             title: '新增子菜单'
           }),
           h(ArtButtonTable, {
             type: 'edit',
+            auth: 'tenant:menu:edit',
             onClick: () => handleEditMenu(row)
           }),
           h(ArtButtonTable, {
             type: 'delete',
+            auth: 'tenant:menu:delete',
             onClick: () => handleDelete(row)
           })
         ])

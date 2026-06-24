@@ -9,7 +9,7 @@
  * 1. 权限检查 - 检查用户是否拥有指定的权限标识
  * 2. 双模式支持 - 自动适配前端模式和后端模式的权限验证
  * 3. 前端模式 - 从用户信息中获取按钮权限列表（如 ['add', 'edit']）
- * 4. 后端模式 - 从用户 permissions 列表检查权限码（如 ['sys:user:add']）
+ * 4. 后端模式 - 从用户 permissions 列表检查权限码（如 ['tenant:user:add']）
  *
  * ## 使用示例
  *
@@ -17,13 +17,13 @@
  * const { hasAuth } = useAuth()
  *
  * // 后端模式：检查后端权限码
- * if (hasAuth('sys:user:add')) {
+ * if (hasAuth('tenant:user:add')) {
  *   // 显示新增按钮
  * }
  *
  * // 在模板中使用
- * <el-button v-if="hasAuth('sys:user:edit')">编辑</el-button>
- * <el-button v-if="hasAuth('sys:user:delete')">删除</el-button>
+ * <el-button v-if="hasAuth('tenant:user:edit')">编辑</el-button>
+ * <el-button v-if="hasAuth('tenant:user:delete')">删除</el-button>
  * ```
  *
  * @module useAuth
@@ -46,7 +46,7 @@ export const useAuth = () => {
   // 前端按钮权限（例如：['add', 'edit']）—— 前端模式使用
   const frontendAuthList: string[] = (info.value as any)?.buttons ?? []
 
-  // 后端权限码列表（例如：['sys:user:add', 'sys:user:edit']）—— 后端模式使用
+  // 后端权限码列表（例如：['tenant:user:add', 'tenant:user:edit']）—— 后端模式使用
   const backendPermissions: string[] = info.value?.permissions ?? []
 
   // 后端路由 meta 配置的权限列表（来自菜单树按钮节点的 authList）
@@ -56,7 +56,7 @@ export const useAuth = () => {
 
   /**
    * 检查是否拥有某权限标识（前后端模式通用）
-   * @param auth 权限标识（前端模式: 'add'，后端模式: 'sys:user:add'）
+   * @param auth 权限标识（前端模式: 'add'，后端模式: 'tenant:user:add'）
    * @returns 是否有权限
    */
   const hasAuth = (auth: string): boolean => {

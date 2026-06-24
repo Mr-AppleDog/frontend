@@ -17,7 +17,7 @@
       >
         <template #left>
           <ElSpace wrap>
-            <ElButton v-auth="'sys:role:add'" @click="showDialog('add')" v-ripple
+            <ElButton v-auth="'tenant:role:add'" @click="showDialog('add')" v-ripple
               >新增角色</ElButton
             >
           </ElSpace>
@@ -163,18 +163,21 @@
                   {
                     key: 'permission',
                     label: '菜单权限',
-                    icon: 'ri:user-3-line'
+                    icon: 'ri:user-3-line',
+                    auth: 'tenant:role:perm'
                   },
                   {
                     key: 'edit',
                     label: '编辑角色',
-                    icon: 'ri:edit-2-line'
+                    icon: 'ri:edit-2-line',
+                    auth: 'tenant:role:edit'
                   },
                   {
                     key: 'delete',
                     label: '删除角色',
                     icon: 'ri:delete-bin-4-line',
-                    color: '#f56c6c'
+                    color: '#f56c6c',
+                    auth: 'tenant:role:del'
                   }
                 ],
                 onClick: (item: ButtonMoreItem) => buttonMoreClick(item, row)

@@ -7,7 +7,7 @@ export const systemRoutes: AppRouteRecord = {
   meta: {
     title: 'menus.system.title',
     icon: 'ri:user-3-line',
-    roles: ['ADMIN']
+    roles: ['super_admin']
   },
   children: [
     {
@@ -17,11 +17,11 @@ export const systemRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.system.user',
         keepAlive: true,
-        roles: ['ADMIN'],
+        roles: ['super_admin'],
         authList: [
-          { title: '新增', authMark: 'sys:user:add' },
-          { title: '编辑', authMark: 'sys:user:edit' },
-          { title: '删除', authMark: 'sys:user:delete' }
+          { title: '新增', authMark: 'tenant:user:add' },
+          { title: '编辑', authMark: 'tenant:user:edit' },
+          { title: '删除', authMark: 'tenant:user:delete' }
         ]
       }
     },
@@ -32,11 +32,11 @@ export const systemRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.system.role',
         keepAlive: true,
-        roles: ['ADMIN'],
+        roles: ['super_admin'],
         authList: [
-          { title: '新增', authMark: 'sys:role:add' },
-          { title: '编辑', authMark: 'sys:role:edit' },
-          { title: '删除', authMark: 'sys:role:delete' }
+          { title: '新增', authMark: 'tenant:role:add' },
+          { title: '编辑', authMark: 'tenant:role:edit' },
+          { title: '删除', authMark: 'tenant:role:delete' }
         ]
       }
     },
@@ -58,11 +58,11 @@ export const systemRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.system.menu',
         keepAlive: true,
-        roles: ['ADMIN'],
+        roles: ['super_admin'],
         authList: [
-          { title: '新增', authMark: 'sys:menu:add' },
-          { title: '编辑', authMark: 'sys:menu:edit' },
-          { title: '删除', authMark: 'sys:menu:delete' }
+          { title: '新增', authMark: 'tenant:menu:add' },
+          { title: '编辑', authMark: 'tenant:menu:edit' },
+          { title: '删除', authMark: 'tenant:menu:delete' }
         ]
       }
     }

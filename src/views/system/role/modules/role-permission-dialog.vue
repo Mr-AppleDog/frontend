@@ -67,7 +67,7 @@
   const isExpandAll = ref(true)
   const isSelectAll = ref(false)
   const menuTreeData = ref<MenuTreeNode[]>([])
-  const checkedMenuIds = ref<number[]>([])
+  const checkedMenuIds = ref<(number | string)[]>([])
 
   // 菜单类型标签（对齐后端 MenuTreeVO.menuType）
   const MENU_TYPE_LABELS = {
@@ -120,8 +120,11 @@
   /**
    * 获取菜单树的叶子节点ID（排除目录和按钮）
    */
-  const getLeafMenuIds = (tree: MenuTreeNode[], checkedIds: number[]): number[] => {
-    const result: number[] = []
+  const getLeafMenuIds = (
+    tree: MenuTreeNode[],
+    checkedIds: (number | string)[]
+  ): (number | string)[] => {
+    const result: (number | string)[] = []
     const traverse = (nodes: MenuTreeNode[]) => {
       for (const node of nodes) {
         // 只有叶子菜单（menuType=1 且没有子菜单）才直接勾选
@@ -151,9 +154,10 @@
 
     try {
       // 获取全部选中节点（含半选父节点的子节点ID）
+      // ⚠️ 不 .map(Number)：后端 menu id 是 string（Long→String 序列化），转 Number 会丢精度
       const checkedKeys = treeRef.value?.getCheckedKeys() || []
       const halfCheckedKeys = treeRef.value?.getHalfCheckedKeys() || []
-      const allMenuIds = [...checkedKeys, ...halfCheckedKeys].map(Number)
+      const allMenuIds = [...checkedKeys, ...halfCheckedKeys]
 
       await fetchAssignMenusToRole({
         roleId: props.roleData.id,
@@ -193,8 +197,8 @@
     isSelectAll.value = !isSelectAll.value
   }
 
-  const getAllMenuIds = (nodes: MenuTreeNode[]): number[] => {
-    const ids: number[] = []
+  const getAllMenuIds = (nodes: MenuTreeNode[]): (number | string)[] => {
+    const ids: (number | string)[] = []
     const traverse = (list: MenuTreeNode[]) => {
       list.forEach((node) => {
         ids.push(node.id)

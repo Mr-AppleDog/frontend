@@ -7,7 +7,7 @@
  * ## 工作模式
  *
  * - 后端模式（VITE_ACCESS_MODE=backend）：
- *   从 userStore.permissions 列表中检查 `sys:user:add` 等后端权限码
+ *   从 userStore.permissions 列表中检查 `tenant:user:add` 等后端权限码
  *
  * - 前端模式（VITE_ACCESS_MODE=frontend）：
  *   从路由 meta.authList 中检查 authMark
@@ -16,9 +16,9 @@
  *
  * ```vue
  * <!-- 后端模式：使用后端权限码格式 -->
- * <el-button v-auth="'sys:user:add'">新增</el-button>
- * <el-button v-auth="'sys:user:edit'">编辑</el-button>
- * <el-button v-auth="'sys:user:delete'">删除</el-button>
+ * <el-button v-auth="'tenant:user:add'">新增</el-button>
+ * <el-button v-auth="'tenant:user:edit'">编辑</el-button>
+ * <el-button v-auth="'tenant:user:delete'">删除</el-button>
  * ```
  *
  * ## 注意事项
@@ -44,7 +44,7 @@ function checkAuthPermission(el: HTMLElement, binding: DirectiveBinding<string>)
   let hasPermission = false
 
   if (isBackendMode.value) {
-    // 后端模式：从 permissions 列表检查权限码（如 sys:user:add）
+    // 后端模式：从 permissions 列表检查权限码（如 tenant:user:add）
     const permissions = userStore.info?.permissions || []
     hasPermission = permissions.includes(binding.value)
   } else {

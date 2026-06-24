@@ -2,6 +2,8 @@ import request from '@/utils/http'
 
 // ===================== 用户管理 =====================
 // ⚠️ API 规范：资源复数 users；写入统一 POST；更新 /update、删除 /delete 结尾
+// ⚠️ id 类型 number | string：后端 Long 序列化为 String（hotfix05），前端 id 实际为 string，
+//    用 number | string 兼容（拼路径/传 body 均可，后端 Jackson 反序列化 string→Long）
 
 /** 获取用户列表（GET /v1/users/list，分页参数 pageNum/pageSize） */
 export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
@@ -11,7 +13,7 @@ export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
   })
 }
 
-/** 创建用户（POST /v1/auth/register — 注册即建用户） */
+/** 创建用户（POST /v1/auth/register，body） */
 export function fetchCreateUser(data: {
   username: string
   password: string
@@ -21,32 +23,47 @@ export function fetchCreateUser(data: {
 }) {
   return request.post<{ msg: string }>({
     url: '/auth/v1/auth/register',
-    params: data
+    data
   })
 }
 
-/** 更新用户（POST /v1/users/{id}/update） */
+/** 更新用户（POST /v1/users/{id}/update，body） */
 export function fetchUpdateUser(
-  id: number,
+  id: number | string,
   data: { realName?: string; phone?: string; email?: string; status?: number }
 ) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/users/${id}/update`,
-    params: data
+    data
   })
 }
 
-/** 删除用户（POST /v1/users/{id}/delete） */
-export function fetchDeleteUser(id: number) {
+/** 删除用户（POST /v1/users/{id}/delete，无 body） */
+export function fetchDeleteUser(id: number | string) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/users/${id}/delete`
   })
 }
 
 /** 给用户分配角色（POST /v1/users/{userId}/roles/{roleId}，path 取两 id） */
-export function fetchAssignRoleToUser(data: { userId: number; roleId: number }) {
+export function fetchAssignRoleToUser(data: { userId: number | string; roleId: number | string }) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/users/${data.userId}/roles/${data.roleId}`
+  })
+}
+
+/** 查询用户已分配的角色ID列表（GET /v1/users/{id}/roles） */
+export function fetchGetUserRoles(userId: number | string) {
+  return request.get<(number | string)[]>({
+    url: `/auth/v1/users/${userId}/roles`
+  })
+}
+
+/** 给用户分配角色（POST /v1/users/{id}/assign-roles，body 全量覆盖） */
+export function fetchAssignRolesToUser(userId: number | string, roleIds: (number | string)[]) {
+  return request.post<{ msg: string }>({
+    url: `/auth/v1/users/${userId}/assign-roles`,
+    data: { roleIds }
   })
 }
 
@@ -64,40 +81,43 @@ export function fetchGetRoleList() {
 export function fetchCreateRole(data: { roleName: string; roleCode: string; remark?: string }) {
   return request.post<{ msg: string }>({
     url: '/auth/v1/roles',
-    params: data
+    data
   })
 }
 
 /** 更新角色（POST /v1/roles/{id}/update） */
 export function fetchUpdateRole(
-  id: number,
+  id: number | string,
   data: { roleName?: string; roleCode?: string; status?: number; remark?: string }
 ) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/roles/${id}/update`,
-    params: data
+    data
   })
 }
 
 /** 删除角色（POST /v1/roles/{id}/delete） */
-export function fetchDeleteRole(id: number) {
+export function fetchDeleteRole(id: number | string) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/roles/${id}/delete`
   })
 }
 
 /** 获取角色已分配的菜单ID列表（GET /v1/roles/{id}/menus） */
-export function fetchGetRoleMenuIds(roleId: number) {
-  return request.get<number[]>({
+export function fetchGetRoleMenuIds(roleId: number | string) {
+  return request.get<(number | string)[]>({
     url: `/auth/v1/roles/${roleId}/menus`
   })
 }
 
 /** 给角色分配菜单（POST /v1/roles/{id}/assign-menus，body 只 menuIds） */
-export function fetchAssignMenusToRole(data: { roleId: number; menuIds: number[] }) {
+export function fetchAssignMenusToRole(data: {
+  roleId: number | string
+  menuIds: (number | string)[]
+}) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/roles/${data.roleId}/assign-menus`,
-    params: { menuIds: data.menuIds }
+    data: { menuIds: data.menuIds }
   })
 }
 
@@ -120,7 +140,7 @@ export function fetchGetMenuList() {
 
 /** 创建菜单（POST /v1/menus） */
 export function fetchCreateMenu(data: {
-  parentId: number
+  parentId: number | string
   menuName: string
   menuCode: string
   menuType: number
@@ -132,13 +152,13 @@ export function fetchCreateMenu(data: {
 }) {
   return request.post<{ msg: string }>({
     url: '/auth/v1/menus',
-    params: data
+    data
   })
 }
 
 /** 更新菜单（POST /v1/menus/{id}/update） */
 export function fetchUpdateMenu(
-  id: number,
+  id: number | string,
   data: {
     menuName?: string
     menuCode?: string
@@ -153,12 +173,12 @@ export function fetchUpdateMenu(
 ) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/menus/${id}/update`,
-    params: data
+    data
   })
 }
 
 /** 删除菜单（POST /v1/menus/{id}/delete） */
-export function fetchDeleteMenu(id: number) {
+export function fetchDeleteMenu(id: number | string) {
   return request.post<{ msg: string }>({
     url: `/auth/v1/menus/${id}/delete`
   })

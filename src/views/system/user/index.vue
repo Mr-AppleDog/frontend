@@ -9,7 +9,7 @@
       <ArtTableHeader v-model:columns="columnChecks" :loading="loading" @refresh="refreshData">
         <template #left>
           <ElSpace wrap>
-            <ElButton v-auth="'sys:user:add'" @click="showDialog('add')" v-ripple
+            <ElButton v-auth="'tenant:user:add'" @click="showDialog('add')" v-ripple
               >新增用户</ElButton
             >
           </ElSpace>
@@ -35,16 +35,21 @@
         :user-data="currentUserData"
         @submit="handleDialogSubmit"
       />
+
+      <!-- 分配角色弹窗 -->
+      <UserRoleDialog v-model="roleDialog" :user-data="currentUserForRole" @success="refreshData" />
     </ElCard>
   </div>
 </template>
 
 <script setup lang="ts">
-  import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
+  import { ButtonMoreItem } from '@/components/core/forms/art-button-more/index.vue'
+  import ArtButtonMore from '@/components/core/forms/art-button-more/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetUserList, fetchDeleteUser } from '@/api/system-manage'
   import UserSearch from './modules/user-search.vue'
   import UserDialog from './modules/user-dialog.vue'
+  import UserRoleDialog from './modules/user-role-dialog.vue'
   import { ElTag, ElMessageBox } from 'element-plus'
   import { DialogType } from '@/types'
 
@@ -56,6 +61,10 @@
   const dialogType = ref<DialogType>('add')
   const dialogVisible = ref(false)
   const currentUserData = ref<Partial<UserListItem>>({})
+
+  // 分配角色弹窗
+  const roleDialog = ref(false)
+  const currentUserForRole = ref<{ id: number | string; username?: string } | undefined>(undefined)
 
   // 选中行
   const selectedRows = ref<UserListItem[]>([])
@@ -151,17 +160,33 @@
         {
           prop: 'operation',
           label: '操作',
-          width: 120,
+          width: 100,
           fixed: 'right',
           formatter: (row: UserListItem) =>
             h('div', [
-              h(ArtButtonTable, {
-                type: 'edit',
-                onClick: () => showDialog('edit', row)
-              }),
-              h(ArtButtonTable, {
-                type: 'delete',
-                onClick: () => deleteUser(row)
+              h(ArtButtonMore, {
+                list: [
+                  {
+                    key: 'role',
+                    label: '分配角色',
+                    icon: 'ri:user-settings-line',
+                    auth: 'tenant:user:role'
+                  },
+                  {
+                    key: 'edit',
+                    label: '编辑',
+                    icon: 'ri:pencil-line',
+                    auth: 'tenant:user:edit'
+                  },
+                  {
+                    key: 'delete',
+                    label: '删除',
+                    icon: 'ri:delete-bin-5-line',
+                    color: '#f56c6c',
+                    auth: 'tenant:user:del'
+                  }
+                ],
+                onClick: (item: ButtonMoreItem) => handleOperation(item, row)
               })
             ])
         }
@@ -196,6 +221,26 @@
       .catch(() => {
         ElMessage.info('已取消删除')
       })
+  }
+
+  // 操作列下拉分发：分配角色 / 编辑 / 删除
+  const handleOperation = (item: ButtonMoreItem, row: UserListItem): void => {
+    switch (item.key) {
+      case 'role':
+        showRoleDialog(row)
+        break
+      case 'edit':
+        showDialog('edit', row)
+        break
+      case 'delete':
+        deleteUser(row)
+        break
+    }
+  }
+
+  const showRoleDialog = (row: UserListItem): void => {
+    currentUserForRole.value = { id: row.id, username: row.username }
+    roleDialog.value = true
   }
 
   const handleDialogSubmit = async () => {

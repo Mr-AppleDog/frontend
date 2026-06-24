@@ -144,7 +144,7 @@
       label: t('login.roles.admin'),
       username: 'Admin',
       password: '123456',
-      roles: ['ADMIN']
+      roles: ['super_admin']
     },
     {
       key: 'teacher',

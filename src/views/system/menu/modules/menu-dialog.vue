@@ -197,11 +197,11 @@
         {
           label: createLabelTooltip(
             '权限标识',
-            '后端权限码格式：模块:资源:操作\n如：sys:user:add、sys:role:edit'
+            '后端权限码格式：模块:资源:操作\n如：tenant:user:add、tenant:role:edit'
           ),
           key: 'permission',
           type: 'input',
-          props: { placeholder: '如：sys:user:add' }
+          props: { placeholder: '如：tenant:user:add' }
         },
         {
           label: '排序',

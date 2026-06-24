@@ -68,20 +68,20 @@ declare namespace Api {
       password: string
     }
 
-    /** 登录响应（对齐后端 LoginVO） */
+    /** 登录响应（对齐后端 LoginVO；userId/tenantId 为字符串 — 后端 Long→String 序列化，hotfix05） */
     interface LoginResponse {
       token: string
-      userId: number
+      userId: string
       userName: string
-      tenantId: number
+      tenantId: string
     }
 
-    /** 用户信息（对齐后端 UserInfoVO） */
+    /** 用户信息（对齐后端 UserInfoVO；userId/tenantId 为字符串） */
     interface UserInfo {
-      userId: number
+      userId: string
       userName: string
       loginName: string
-      tenantId: number
+      tenantId: string
       roles: string[]
       permissions: string[]
       /** 用户邮箱（前端展示用，后端如有返回则自动填充） */
@@ -96,10 +96,10 @@ declare namespace Api {
     /** 用户列表（对齐后端 PageResult<User>） */
     type UserList = Api.Common.PaginatedResponse<UserListItem>
 
-    /** 用户列表项（对齐后端 User 实体） */
+    /** 用户列表项（对齐后端 User 实体；id/tenantId 为字符串 — Long→String 序列化） */
     interface UserListItem {
-      id: number
-      tenantId: number
+      id: string
+      tenantId: string
       username: string
       realName: string
       phone: string
@@ -120,10 +120,10 @@ declare namespace Api {
     /** 角色列表（后端返回 List<Role>，无分页） */
     type RoleList = RoleListItem[]
 
-    /** 角色列表项（对齐后端 Role 实体） */
+    /** 角色列表项（对齐后端 Role 实体；id/tenantId 为字符串） */
     interface RoleListItem {
-      id: number
-      tenantId: number
+      id: string
+      tenantId: string
       roleName: string
       roleCode: string
       status: number
@@ -137,10 +137,10 @@ declare namespace Api {
       Pick<RoleListItem, 'roleName' | 'roleCode' | 'status'> & Api.Common.CommonSearchParams
     >
 
-    /** 菜单树节点（对齐后端 MenuTreeVO） */
+    /** 菜单树节点（对齐后端 MenuTreeVO；id/parentId 为字符串） */
     interface MenuTreeNode {
-      id: number
-      parentId: number
+      id: string
+      parentId: string
       menuName: string
       menuCode: string
       menuType: number
