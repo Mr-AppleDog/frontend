@@ -134,12 +134,8 @@
     },
     "title": "Welcome back",
     "subTitle": "Please enter your account and password to login",
-    "roles": {
-      "super": "Super Admin",
-      "admin": "Admin",
-      "user": "User"
-    },
     "placeholder": {
+      "tenantCode": "Please enter tenant code",
       "username": "Please enter your account",
       "password": "Please enter your password",
       "slider": "Please slide to verify"
@@ -151,6 +147,10 @@
     "btnText": "Login",
     "noAccount": "No account yet?",
     "register": "Register",
+    "toAdminLogin": "Admin Login",
+    "toTenantLogin": "Tenant Login",
+    "tenantTitle": "Tenant Login",
+    "tenantSubTitle": "Enter tenant code, account and password to login",
     "success": {
       "title": "Login successful",
       "message": "Welcome back"
@@ -211,6 +211,9 @@
   "menus": {
     "login": {
       "title": "Login"
+    },
+    "tenantLogin": {
+      "title": "Tenant Login"
     },
     "register": {
       "title": "Register"

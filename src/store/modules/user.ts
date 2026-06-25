@@ -35,6 +35,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { LanguageEnum } from '@/enums/appEnum'
 import { router } from '@/router'
+import { RoutesAlias } from '@/router/routesAlias'
 import { useSettingStore } from './setting'
 import { useWorktabStore } from './worktab'
 import { AppRouteRecord } from '@/types/router'
@@ -64,6 +65,8 @@ export const useUserStore = defineStore(
     const searchHistory = ref<AppRouteRecord[]>([])
     // 访问令牌
     const accessToken = ref('')
+    // 用户域（PLATFORM/TENANT/USER，登录时从 LoginVO.realm 存入；大写归一，角色接口按此分流）
+    const realm = ref('')
 
     // 计算属性：获取用户信息
     const getUserInfo = computed(() => info.value)
@@ -130,6 +133,16 @@ export const useUserStore = defineStore(
     }
 
     /**
+     * 设置用户域（登录时从 LoginVO.realm 存入）
+     * 后端 LoginVO.realm 是 Realm 枚举，Jackson 默认序列化大写 PLATFORM/TENANT/USER，
+     * 但 token 里是小写（JwtUtil 用 value().toLowerCase()）→ toUpperCase 归一，比对一律用大写
+     * @param r 用户域字符串（platform/tenant/user 或 PLATFORM/TENANT/USER）
+     */
+    const setRealm = (r: string) => {
+      realm.value = (r || '').toUpperCase()
+    }
+
+    /**
      * 退出登录
      * 清空所有用户相关状态并跳转到登录页
      * 如果是同一账号重新登录，保留工作台标签页
@@ -151,6 +164,8 @@ export const useUserStore = defineStore(
       lockPassword.value = ''
       // 清空访问令牌
       accessToken.value = ''
+      // 清空用户域
+      realm.value = ''
       // 注意：不清空工作台标签页，等下次登录时根据用户判断
       // 移除iframe路由缓存
       sessionStorage.removeItem('iframeRoutes')
@@ -158,11 +173,13 @@ export const useUserStore = defineStore(
       useMenuStore().setHomePath('')
       // 重置路由状态
       resetRouterState(500)
-      // 跳转到登录页，携带当前路由作为 redirect 参数
+      // 跳转到租户登录页（默认入口），携带当前路由作为 redirect 参数
       const currentRoute = router.currentRoute.value
-      const redirect = currentRoute.path !== '/login' ? currentRoute.fullPath : undefined
+      const onLoginPage =
+        currentRoute.path === RoutesAlias.Login || currentRoute.path === RoutesAlias.TenantLogin
+      const redirect = !onLoginPage ? currentRoute.fullPath : undefined
       router.push({
-        name: 'Login',
+        name: 'TenantLogin',
         query: redirect ? { redirect } : undefined
       })
     }
@@ -203,6 +220,7 @@ export const useUserStore = defineStore(
       info,
       searchHistory,
       accessToken,
+      realm,
       getUserInfo,
       getSettingState,
       getWorktabState,
@@ -213,6 +231,7 @@ export const useUserStore = defineStore(
       setLockStatus,
       setLockPassword,
       setToken,
+      setRealm,
       logOut,
       checkAndClearWorktabs
     }

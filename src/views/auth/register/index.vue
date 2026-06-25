@@ -230,7 +230,7 @@
    */
   const toLogin = () => {
     setTimeout(() => {
-      router.push({ name: 'Login' })
+      router.push({ name: 'TenantLogin' })
     }, REDIRECT_DELAY)
   }
 </script>

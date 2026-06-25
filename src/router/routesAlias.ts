@@ -4,5 +4,6 @@
  */
 export enum RoutesAlias {
   Layout = '/index/index', // 布局容器
-  Login = '/auth/login' // 登录页
+  Login = '/auth/login', // 管理员（平台）登录页
+  TenantLogin = '/auth/tenant-login' // 租户登录页（默认入口）
 }

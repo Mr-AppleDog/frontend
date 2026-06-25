@@ -24,7 +24,7 @@
  * ## 使用方式
  *
  * ```typescript
- * const params: Api.Auth.LoginParams = { userName: 'admin', password: '123456' }
+ * const params: Api.Auth.PlatformLoginParams = { username: 'admin', password: '123456' }
  * const response: Api.Auth.UserInfo = await fetchUserInfo()
  * ```
  *
@@ -62,8 +62,16 @@ declare namespace Api {
 
   /** 认证类型 */
   namespace Auth {
-    /** 登录参数（对齐后端 LoginDTO：字段名 username） */
-    interface LoginParams {
+    /** 租户登录入参（对齐后端 TenantLoginDTO） */
+    interface TenantLoginParams {
+      /** 租户编码（定位租户，tenant_user 按 (tenantId, username) 唯一） */
+      tenantCode: string
+      username: string
+      password: string
+    }
+
+    /** 平台登录入参（对齐后端 PlatformLoginDTO） */
+    interface PlatformLoginParams {
       username: string
       password: string
     }
@@ -74,6 +82,12 @@ declare namespace Api {
       userId: string
       userName: string
       tenantId: string
+      /**
+       * 用户域（platform/tenant/user）
+       * 后端 LoginVO.realm 是 Realm 枚举，Jackson 默认序列化为大写 PLATFORM/TENANT/USER；
+       * 前端 setRealm 时 toUpperCase() 归一，比对一律用大写（规避 token 小写 vs VO 大写不一致）
+       */
+      realm: string
     }
 
     /** 用户信息（对齐后端 UserInfoVO；userId/tenantId 为字符串） */
@@ -120,10 +134,11 @@ declare namespace Api {
     /** 角色列表（后端返回 List<Role>，无分页） */
     type RoleList = RoleListItem[]
 
-    /** 角色列表项（对齐后端 Role 实体；id/tenantId 为字符串） */
+    /** 角色列表项（对齐后端 Role/SysRole 实体；id/tenantId 为字符串） */
     interface RoleListItem {
       id: string
-      tenantId: string
+      /** 租户角色有 tenantId；平台角色 SysRole extends BaseEntity 无 tenantId，后端不返回 → optional */
+      tenantId?: string
       roleName: string
       roleCode: string
       status: number

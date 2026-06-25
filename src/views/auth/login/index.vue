@@ -1,4 +1,4 @@
-<!-- 登录页面 -->
+<!-- 平台管理员登录页（/auth/login） -->
 <template>
   <div class="flex w-full h-screen">
     <LoginLeftView />
@@ -18,18 +18,6 @@
             @keyup.enter="handleSubmit"
             style="margin-top: 25px"
           >
-            <ElFormItem prop="account">
-              <ElSelect v-model="formData.account" @change="setupAccount">
-                <ElOption
-                  v-for="account in accounts"
-                  :key="account.key"
-                  :label="account.label"
-                  :value="account.key"
-                >
-                  <span>{{ account.label }}</span>
-                </ElOption>
-              </ElSelect>
-            </ElFormItem>
             <ElFormItem prop="username">
               <ElInput
                 class="custom-height"
@@ -48,7 +36,7 @@
               />
             </ElFormItem>
 
-            <!-- 推拽验证 -->
+            <!-- 拖拽验证 -->
             <div class="relative pb-5 mt-6">
               <div
                 class="relative z-[2] overflow-hidden select-none rounded-lg border border-transparent tad-300"
@@ -95,9 +83,8 @@
             </div>
 
             <div class="mt-5 text-sm text-gray-600">
-              <span>{{ $t('login.noAccount') }}</span>
-              <RouterLink class="text-theme" :to="{ name: 'Register' }">{{
-                $t('login.register')
+              <RouterLink class="text-theme" :to="{ name: 'TenantLogin' }">{{
+                $t('login.toTenantLogin')
               }}</RouterLink>
             </div>
           </ElForm>
@@ -112,7 +99,7 @@
   import { useUserStore } from '@/store/modules/user'
   import { useI18n } from 'vue-i18n'
   import { HttpError } from '@/utils/http/error'
-  import { fetchLogin } from '@/api/auth'
+  import { fetchPlatformLogin } from '@/api/auth'
   import { ElNotification, type FormInstance, type FormRules } from 'element-plus'
   import { useSettingStore } from '@/store/modules/setting'
 
@@ -128,40 +115,6 @@
     formKey.value++
   })
 
-  type AccountKey = 'admin' | 'teacher' | 'student'
-
-  export interface Account {
-    key: AccountKey
-    label: string
-    username: string
-    password: string
-    roles: string[]
-  }
-
-  const accounts = computed<Account[]>(() => [
-    {
-      key: 'admin',
-      label: t('login.roles.admin'),
-      username: 'Admin',
-      password: '123456',
-      roles: ['super_admin']
-    },
-    {
-      key: 'teacher',
-      label: t('login.roles.teacher'),
-      username: 'Teacher',
-      password: '123456',
-      roles: ['TEACHER']
-    },
-    {
-      key: 'student',
-      label: t('login.roles.student'),
-      username: 'Student',
-      password: '123456',
-      roles: ['STUDENT']
-    }
-  ])
-
   const dragVerify = ref()
 
   const userStore = useUserStore()
@@ -173,10 +126,10 @@
   const systemName = AppConfig.systemInfo.name
   const formRef = ref<FormInstance>()
 
+  // 预填平台超管联调账号（选择器已剔除，单一职责只做平台登录）
   const formData = reactive({
-    account: '',
-    username: '',
-    password: '',
+    username: 'admin',
+    password: '123456',
     rememberPassword: true
   })
 
@@ -187,28 +140,14 @@
 
   const loading = ref(false)
 
-  onMounted(() => {
-    setupAccount('admin')
-  })
-
-  // 设置账号
-  const setupAccount = (key: AccountKey) => {
-    const selectedAccount = accounts.value.find((account: Account) => account.key === key)
-    formData.account = key
-    formData.username = selectedAccount?.username ?? ''
-    formData.password = selectedAccount?.password ?? ''
-  }
-
   // 登录
   const handleSubmit = async () => {
     if (!formRef.value) return
 
     try {
-      // 表单验证
       const valid = await formRef.value.validate()
       if (!valid) return
 
-      // 拖拽验证
       if (!isPassing.value) {
         isClickPass.value = true
         return
@@ -216,36 +155,27 @@
 
       loading.value = true
 
-      // 登录请求（对齐后端 LoginDTO：字段名 username）
+      // 平台登录（对齐 PlatformLoginDTO：username + password）
       const { username, password } = formData
+      const { token, realm } = await fetchPlatformLogin({ username, password })
 
-      const { token } = await fetchLogin({
-        username,
-        password
-      })
-
-      // 验证token
       if (!token) {
         throw new Error('Login failed - no token received')
       }
 
-      // 存储 token 和登录状态（后端 LoginVO 无 refreshToken）
+      // 存储 token + 登录状态 + realm（角色接口按 realm 分流）
       userStore.setToken(token)
       userStore.setLoginStatus(true)
+      userStore.setRealm(realm)
 
-      // 登录成功处理
       showLoginSuccessNotice()
 
-      // 获取 redirect 参数，如果存在则跳转到指定页面，否则跳转到首页
       const redirect = route.query.redirect as string
       router.push(redirect || '/')
     } catch (error) {
-      // 处理 HttpError
       if (error instanceof HttpError) {
-        // console.log(error.code)
+        // http 拦截器已统一弹错
       } else {
-        // 处理非 HttpError
-        // ElMessage.error('登录失败，请稍后重试')
         console.error('[Login] Unexpected error:', error)
       }
     } finally {
@@ -254,12 +184,10 @@
     }
   }
 
-  // 重置拖拽验证
   const resetDragVerify = () => {
     dragVerify.value.reset()
   }
 
-  // 登录成功提示
   const showLoginSuccessNotice = () => {
     setTimeout(() => {
       ElNotification({

@@ -1,4 +1,4 @@
-<!-- 用户分配角色对话框（对齐后端 GET /v1/users/{id}/roles + POST /v1/users/{id}/assign-roles） -->
+<!-- 用户分配角色对话框（对齐后端 用户接口 按 realm 分流：平台 /v1/platform/users、租户 /v1/users） -->
 <template>
   <ElDialog
     v-model="visible"
@@ -59,6 +59,10 @@
     if (!props.userData?.id) return
     try {
       // 并行加载全部角色 + 该用户已有角色
+      // ⚠️ hotfix07：按当前登录者 realm 分流取角色（fetchGetRoleList）——
+      //   平台超管登录→平台角色（/v1/platform/roles），给平台用户(sys_user)分配平台角色(sys_user_role)；
+      //   租户登录→租户角色（/v1/roles），给租户用户(tenant_user)分配租户角色(tenant_user_role)。
+      //   用户列表已按 realm 分流（userBase），此处分流取对应域角色，一致不串域。
       const [allRoles, userRoleIds] = await Promise.all([
         fetchGetRoleList(),
         fetchGetUserRoles(props.userData.id)

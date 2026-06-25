@@ -134,12 +134,8 @@
     },
     "title": "欢迎回来",
     "subTitle": "输入您的账号和密码登录",
-    "roles": {
-      "super": "超级管理员",
-      "admin": "管理员",
-      "user": "普通用户"
-    },
     "placeholder": {
+      "tenantCode": "请输入租户编码",
       "username": "请输入账号",
       "password": "请输入密码",
       "slider": "请拖动滑块完成验证"
@@ -151,6 +147,10 @@
     "btnText": "登录",
     "noAccount": "还没有账号？",
     "register": "注册",
+    "toAdminLogin": "管理员入口",
+    "toTenantLogin": "租户入口",
+    "tenantTitle": "租户登录",
+    "tenantSubTitle": "输入租户编码、账号和密码登录",
     "success": {
       "title": "登录成功",
       "message": "欢迎回来"
@@ -211,6 +211,9 @@
   "menus": {
     "login": {
       "title": "登录"
+    },
+    "tenantLogin": {
+      "title": "租户登录"
     },
     "register": {
       "title": "注册"

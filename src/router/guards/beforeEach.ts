@@ -206,15 +206,20 @@ function handleLoginStatus(
   userStore: ReturnType<typeof useUserStore>,
   next: NavigationGuardNext
 ): boolean {
-  // 已登录或访问登录页或静态路由，直接放行
-  if (userStore.isLogin || to.path === RoutesAlias.Login || isStaticRoute(to.path)) {
+  // 已登录或访问任一登录页或静态路由，直接放行
+  if (
+    userStore.isLogin ||
+    to.path === RoutesAlias.Login ||
+    to.path === RoutesAlias.TenantLogin ||
+    isStaticRoute(to.path)
+  ) {
     return true
   }
 
-  // 未登录且访问需要权限的页面，跳转到登录页并携带 redirect 参数
+  // 未登录且访问需要权限的页面，跳转到租户登录页（默认入口）并携带 redirect
   userStore.logOut()
   next({
-    name: 'Login',
+    name: 'TenantLogin',
     query: { redirect: to.fullPath }
   })
   return false
