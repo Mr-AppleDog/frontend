@@ -135,7 +135,7 @@
     "title": "Welcome back",
     "subTitle": "Please enter your account and password to login",
     "placeholder": {
-      "tenantCode": "Please enter tenant code",
+      "account": "Phone or Email",
       "username": "Please enter your account",
       "password": "Please enter your password",
       "slider": "Please slide to verify"
@@ -150,7 +150,7 @@
     "toAdminLogin": "Admin Login",
     "toTenantLogin": "Tenant Login",
     "tenantTitle": "Tenant Login",
-    "tenantSubTitle": "Enter tenant code, account and password to login",
+    "tenantSubTitle": "Enter account and password to login",
     "success": {
       "title": "Login successful",
       "message": "Welcome back"

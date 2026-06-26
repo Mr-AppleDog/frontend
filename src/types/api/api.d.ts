@@ -24,7 +24,7 @@
  * ## 使用方式
  *
  * ```typescript
- * const params: Api.Auth.PlatformLoginParams = { username: 'admin', password: '123456' }
+ * const params: Api.Auth.PlatformLoginParams = { account: 'admin@kunlun.com', password: '123456' }
  * const response: Api.Auth.UserInfo = await fetchUserInfo()
  * ```
  *
@@ -62,17 +62,17 @@ declare namespace Api {
 
   /** 认证类型 */
   namespace Auth {
-    /** 租户登录入参（对齐后端 TenantLoginDTO） */
+    /** 租户登录入参（对齐后端 TenantLoginDTO，hotfix08：account 全局唯一，去 tenantCode） */
     interface TenantLoginParams {
-      /** 租户编码（定位租户，tenant_user 按 (tenantId, username) 唯一） */
-      tenantCode: string
-      username: string
+      /** 账号 — 邮箱或手机号（全局唯一，定位用户+租户） */
+      account: string
       password: string
     }
 
-    /** 平台登录入参（对齐后端 PlatformLoginDTO） */
+    /** 平台登录入参（对齐后端 PlatformLoginDTO，hotfix08：username → account） */
     interface PlatformLoginParams {
-      username: string
+      /** 账号 — 邮箱或手机号（全局唯一） */
+      account: string
       password: string
     }
 

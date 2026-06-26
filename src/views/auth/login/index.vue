@@ -18,11 +18,11 @@
             @keyup.enter="handleSubmit"
             style="margin-top: 25px"
           >
-            <ElFormItem prop="username">
+            <ElFormItem prop="account">
               <ElInput
                 class="custom-height"
-                :placeholder="$t('login.placeholder.username')"
-                v-model.trim="formData.username"
+                :placeholder="$t('login.placeholder.account')"
+                v-model.trim="formData.account"
               />
             </ElFormItem>
             <ElFormItem prop="password">
@@ -126,15 +126,15 @@
   const systemName = AppConfig.systemInfo.name
   const formRef = ref<FormInstance>()
 
-  // 预填平台超管联调账号（选择器已剔除，单一职责只做平台登录）
+  // 预填平台超管联调账号（hotfix08：account=admin 邮箱，登录改 account 全局唯一）
   const formData = reactive({
-    username: 'admin',
+    account: 'admin@kunlun.com',
     password: '123456',
     rememberPassword: true
   })
 
   const rules = computed<FormRules>(() => ({
-    username: [{ required: true, message: t('login.placeholder.username'), trigger: 'blur' }],
+    account: [{ required: true, message: t('login.placeholder.account'), trigger: 'blur' }],
     password: [{ required: true, message: t('login.placeholder.password'), trigger: 'blur' }]
   }))
 
@@ -155,9 +155,9 @@
 
       loading.value = true
 
-      // 平台登录（对齐 PlatformLoginDTO：username + password）
-      const { username, password } = formData
-      const { token, realm } = await fetchPlatformLogin({ username, password })
+      // 平台登录（对齐 PlatformLoginDTO：account + password）
+      const { account, password } = formData
+      const { token, realm } = await fetchPlatformLogin({ account, password })
 
       if (!token) {
         throw new Error('Login failed - no token received')

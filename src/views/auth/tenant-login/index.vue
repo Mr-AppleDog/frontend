@@ -18,18 +18,11 @@
             @keyup.enter="handleSubmit"
             style="margin-top: 25px"
           >
-            <ElFormItem prop="tenantCode">
+            <ElFormItem prop="account">
               <ElInput
                 class="custom-height"
-                :placeholder="$t('login.placeholder.tenantCode')"
-                v-model.trim="formData.tenantCode"
-              />
-            </ElFormItem>
-            <ElFormItem prop="username">
-              <ElInput
-                class="custom-height"
-                :placeholder="$t('login.placeholder.username')"
-                v-model.trim="formData.username"
+                :placeholder="$t('login.placeholder.account')"
+                v-model.trim="formData.account"
               />
             </ElFormItem>
             <ElFormItem prop="password">
@@ -140,15 +133,13 @@
   const formRef = ref<FormInstance>()
 
   const formData = reactive({
-    tenantCode: '',
-    username: '',
+    account: '',
     password: '',
     rememberPassword: true
   })
 
   const rules = computed<FormRules>(() => ({
-    tenantCode: [{ required: true, message: t('login.placeholder.tenantCode'), trigger: 'blur' }],
-    username: [{ required: true, message: t('login.placeholder.username'), trigger: 'blur' }],
+    account: [{ required: true, message: t('login.placeholder.account'), trigger: 'blur' }],
     password: [{ required: true, message: t('login.placeholder.password'), trigger: 'blur' }]
   }))
 
@@ -168,9 +159,9 @@
 
       loading.value = true
 
-      // 租户登录（对齐 TenantLoginDTO：tenantCode + username + password）
-      const { tenantCode, username, password } = formData
-      const { token, realm } = await fetchTenantLogin({ tenantCode, username, password })
+      // 租户登录（对齐 TenantLoginDTO：account + password，hotfix08 去 tenantCode）
+      const { account, password } = formData
+      const { token, realm } = await fetchTenantLogin({ account, password })
 
       if (!token) {
         throw new Error('Login failed - no token received')
